@@ -969,6 +969,56 @@
     }
     [data-theme="dark"] .fb-status.ok { color: #6ee7b7; }
     [data-theme="dark"] .fb-status.err { color: #fca5a5; }
+    .stat-unsure { color: var(--warn); }
+    .q-dot.unsure {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #ffffff;
+    }
+    .q-dot.unsure-pending {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .q-meta-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .unsure-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+    .unsure-btn:hover {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .unsure-btn.active {
+      background: rgba(217, 119, 6, 0.14);
+      border-color: var(--warn);
+      color: #b45309;
+    }
+    [data-theme="dark"] .unsure-btn.active {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fcd34d;
+    }
+    .pill-status.unsure {
+      background: rgba(217, 119, 6, 0.15);
+      color: #b45309;
+    }
+    [data-theme="dark"] .pill-status.unsure {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fcd34d;
+    }
   </style>
 </head>
 <body>
@@ -980,6 +1030,7 @@
       </div>
       <div class="toolbar">
         <button type="button" id="btnRetryQuick" class="icon-btn warn-pill hidden" title="間違えた問題だけ解き直す">誤答解き直し (<span id="quickWrongCount">0</span>)</button>
+        <button type="button" id="btnRetryUnsureQuick" class="icon-btn warn-pill hidden" title="▲自信なしの問題だけ解き直す">▲復習 (<span id="quickUnsureCount">0</span>)</button>
         <button type="button" id="btnShuffle" class="icon-btn" aria-pressed="false" title="選択肢の並び替え">選択肢ランダム: OFF</button>
         <button type="button" id="btnFont" class="icon-btn" aria-pressed="false" title="文字サイズ切替">文字: 標準</button>
         <button type="button" id="btnTheme" class="icon-btn" aria-pressed="false" title="ダークモード切替">ダーク</button>
@@ -1009,6 +1060,7 @@
         <div class="score-stats">
           <span>回答 <strong id="statAnswered">0</strong>/<span id="statTotal">10</span></span>
           <span class="stat-ok">正解 <strong id="statCorrect">0</strong></span>
+          <span class="stat-unsure">▲自信なし <strong id="statUnsure">0</strong></span>
           <span class="stat-ng">誤答 <strong id="statWrong">0</strong></span>
         </div>
       </div>
@@ -1024,7 +1076,10 @@
           <span id="deptTag" class="dept-tag">診療科</span>
           <span id="tagPills" class="tag-pills" aria-label="問題タグ"></span>
         </div>
-        <span id="qNumber" class="q-number">第1問 / 全10問</span>
+        <div class="q-meta-right">
+          <button type="button" id="btnUnsure" class="unsure-btn" aria-pressed="false" title="自信はないけどこれかなという問題に▲マーク">▲ 自信なし</button>
+          <span id="qNumber" class="q-number">第1問 / 全10問</span>
+        </div>
       </div>
 
       <p id="qStem" class="q-stem"></p>
@@ -1103,6 +1158,7 @@
 
       <div class="result-actions">
         <button type="button" id="btnRetryWrong" class="btn btn-warn hidden">間違えた問題だけ解き直す</button>
+        <button type="button" id="btnRetryUnsure" class="btn btn-warn hidden">▲ 自信なしだけ解き直す</button>
         <button type="button" id="btnResultNew10" class="btn btn-primary">別のランダム10問を引く</button>
         <button type="button" id="btnRestartCurrent" class="btn btn-secondary">同じ問題セットをやり直す</button>
       </div>
@@ -11047,6 +11103,7 @@
         currentPos: 0,
         answers: {}, // { [questionId]: { selectedOriginalIdx, isCorrect } }
         wrongPool: [], // array of questionIds currently missed
+        unsurePool: [], // array of ▲ (low-confidence) questionIds
         shuffleChoices: false,
         choiceOrders: {}, // { [questionId]: [0,1,2,3] }
         theme: "light",
@@ -11060,6 +11117,7 @@
         statAnswered: document.getElementById("statAnswered"),
         statTotal: document.getElementById("statTotal"),
         statCorrect: document.getElementById("statCorrect"),
+        statUnsure: document.getElementById("statUnsure"),
         statWrong: document.getElementById("statWrong"),
         progressBar: document.getElementById("progressBar"),
         progressFill: document.getElementById("progressFill"),
@@ -11083,6 +11141,9 @@
         btnNext: document.getElementById("btnNext"),
         btnRetryQuick: document.getElementById("btnRetryQuick"),
         quickWrongCount: document.getElementById("quickWrongCount"),
+        btnRetryUnsureQuick: document.getElementById("btnRetryUnsureQuick"),
+        quickUnsureCount: document.getElementById("quickUnsureCount"),
+        btnUnsure: document.getElementById("btnUnsure"),
         btnShuffle: document.getElementById("btnShuffle"),
         btnFont: document.getElementById("btnFont"),
         btnTheme: document.getElementById("btnTheme"),
@@ -11098,6 +11159,7 @@
         resultTitle: document.getElementById("resultTitle"),
         resultSub: document.getElementById("resultSub"),
         btnRetryWrong: document.getElementById("btnRetryWrong"),
+        btnRetryUnsure: document.getElementById("btnRetryUnsure"),
         btnResultNew10: document.getElementById("btnResultNew10"),
         btnRestartCurrent: document.getElementById("btnRestartCurrent"),
         reviewList: document.getElementById("reviewList")
@@ -11238,6 +11300,7 @@
           currentPos: state.currentPos,
           answers: state.answers,
           wrongPool: state.wrongPool,
+          unsurePool: state.unsurePool,
           shuffleChoices: state.shuffleChoices,
           choiceOrders: state.choiceOrders,
           theme: state.theme,
@@ -11310,7 +11373,7 @@
                   });
                 }
 
-                const validModes = ["random10", "all", "retry"];
+                const validModes = ["random10", "all", "retry", "retry_unsure"];
                 const restoredMode = validModes.includes(parsed.mode) ? parsed.mode : "random10";
                 const validTagOptions = Array.from(el.tagFilter.options).map((o) => o.value);
                 const restoredTag = validTagOptions.includes(parsed.tagFilter) ? parsed.tagFilter : "ALL";
@@ -11333,6 +11396,9 @@
                   answers: validAnswers,
                   wrongPool: Array.isArray(parsed.wrongPool)
                     ? parsed.wrongPool.map(Number).filter((id) => questionMap.has(id))
+                    : [],
+                  unsurePool: Array.isArray(parsed.unsurePool)
+                    ? parsed.unsurePool.map(Number).filter((id) => questionMap.has(id))
                     : [],
                   shuffleChoices: Boolean(parsed.shuffleChoices),
                   choiceOrders: validChoiceOrders,
@@ -11359,6 +11425,7 @@
         state.currentPos = 0;
         state.answers = {};
         state.wrongPool = [];
+        state.unsurePool = [];
         state.choiceOrders = {};
         state.showResult = false;
         resetChoiceOrderFor(state.queue);
@@ -11393,11 +11460,26 @@
         }
       }
 
+      function isUnsure(qId) {
+        return state.unsurePool.includes(qId);
+      }
+
+      function toggleUnsure(qId) {
+        const s = new Set(state.unsurePool);
+        if (s.has(qId)) s.delete(qId);
+        else s.add(qId);
+        state.unsurePool = Array.from(s).sort((a, b) => a - b);
+        saveState();
+        render();
+      }
+
       function computeRoundStats() {
         let answered = 0;
         let correct = 0;
         let wrong = 0;
+        let unsure = 0;
         state.queue.forEach((qId) => {
+          if (isUnsure(qId)) unsure++;
           const ans = state.answers[qId];
           if (ans) {
             answered++;
@@ -11405,7 +11487,7 @@
             else wrong++;
           }
         });
-        return { answered, correct, wrong, total: state.queue.length };
+        return { answered, correct, wrong, unsure, total: state.queue.length };
       }
 
       function updateWrongPool(qId, isCorrect) {
@@ -11432,6 +11514,7 @@
         el.statAnswered.textContent = String(stats.answered);
         el.statTotal.textContent = String(stats.total);
         el.statCorrect.textContent = String(stats.correct);
+        el.statUnsure.textContent = String(stats.unsure);
         el.statWrong.textContent = String(stats.wrong);
 
         const pct = stats.total > 0 ? Math.round((stats.answered / stats.total) * 100) : 0;
@@ -11440,6 +11523,9 @@
 
         if (state.mode === "retry") {
           el.modeBadge.textContent = `誤答解き直しモード（全${stats.total}問）`;
+          el.modeBadge.classList.add("retry");
+        } else if (state.mode === "retry_unsure") {
+          el.modeBadge.textContent = `▲自信なし復習モード（全${stats.total}問）`;
           el.modeBadge.classList.add("retry");
         } else if (state.mode === "all") {
           el.modeBadge.textContent = `全問通しモード（${deptLabel()}・全${stats.total}問）`;
@@ -11456,6 +11542,13 @@
           el.btnRetryQuick.classList.add("hidden");
         }
 
+        if (state.unsurePool.length > 0 && !(state.mode === "retry_unsure" && !state.showResult)) {
+          el.quickUnsureCount.textContent = String(state.unsurePool.length);
+          el.btnRetryUnsureQuick.classList.remove("hidden");
+        } else {
+          el.btnRetryUnsureQuick.classList.add("hidden");
+        }
+
         // Dot navigator (scrollable when > 20 questions for crisp iPad layout)
         el.dotNav.classList.toggle("scrollable", state.queue.length > 20);
         el.dotNav.innerHTML = "";
@@ -11467,8 +11560,13 @@
           btn.textContent = String(idx + 1);
           btn.title = `第${idx + 1}問（問題ストック Q${qId}）`;
           const ans = state.answers[qId];
+          const unsure = isUnsure(qId);
           if (ans) {
-            btn.classList.add(ans.isCorrect ? "correct" : "wrong");
+            if (!ans.isCorrect) btn.classList.add("wrong");
+            else if (unsure) btn.classList.add("unsure");
+            else btn.classList.add("correct");
+          } else if (unsure) {
+            btn.classList.add("unsure-pending");
           }
           if (!state.showResult && idx === state.currentPos) {
             btn.classList.add("current");
@@ -11504,6 +11602,12 @@
           el.tagPills.appendChild(sp);
         });
         el.qNumber.textContent = `第${state.currentPos + 1}問 / 全${state.queue.length}問`;
+        if (el.btnUnsure) {
+          const u = isUnsure(q.id);
+          el.btnUnsure.classList.toggle("active", u);
+          el.btnUnsure.setAttribute("aria-pressed", String(u));
+          el.btnUnsure.textContent = u ? "▲ 自信なし: ON" : "▲ 自信なし";
+        }
         el.qStem.textContent = q.stem;
 
         el.choicesContainer.innerHTML = "";
@@ -11543,7 +11647,7 @@
           const correctDispIdx = order.indexOf(q.answerIndex);
           el.explanationBox.classList.remove("hidden");
           el.verdictBanner.className = "verdict-banner " + (ans.isCorrect ? "correct" : "wrong");
-          el.verdictText.textContent = ans.isCorrect ? "○ 正解！" : "× 不正解";
+          el.verdictText.textContent = ans.isCorrect ? (isUnsure(q.id) ? "○ 正解！（▲自信なし）" : "○ 正解！") : (isUnsure(q.id) ? "× 不正解（▲自信なし）" : "× 不正解");
           el.verdictAnswer.textContent = `正答：${LETTERS[correctDispIdx]}`;
           el.expSummary.textContent = q.summary;
 
@@ -11628,6 +11732,14 @@
           el.btnRetryWrong.classList.add("hidden");
         }
 
+        const remainingUnsure = state.unsurePool.length;
+        if (remainingUnsure > 0) {
+          el.btnRetryUnsure.textContent = `▲ 自信なしだけ解き直す（${remainingUnsure}問）`;
+          el.btnRetryUnsure.classList.remove("hidden");
+        } else {
+          el.btnRetryUnsure.classList.add("hidden");
+        }
+
         const filteredCount = getFilteredQuestions(state.deptFilter).length;
         const nextPick = Math.min(RANDOM_PICK_COUNT, filteredCount);
         el.btnResultNew10.textContent = `別のランダム${nextPick}問を引く（${deptLabel()}）`;
@@ -11639,9 +11751,10 @@
           if (!q) return;
           const ans = state.answers[qId];
           const isOk = ans && ans.isCorrect;
+          const isU = isUnsure(qId);
 
           const item = document.createElement("div");
-          item.className = "review-item" + (isOk ? "" : " open");
+          item.className = "review-item" + ((!isOk || isU) ? " open" : "");
 
           const head = document.createElement("div");
           head.className = "review-head";
@@ -11650,8 +11763,8 @@
           left.className = "review-left";
 
           const pill = document.createElement("span");
-          pill.className = "pill-status " + (isOk ? "ok" : "ng");
-          pill.textContent = isOk ? "正解" : "要復習";
+          pill.className = "pill-status " + (!isOk ? "ng" : (isU ? "unsure" : "ok"));
+          pill.textContent = !isOk ? "× 要復習" : (isU ? "▲ 自信なし" : "○ 正解");
 
           const title = document.createElement("span");
           title.className = "review-title";
@@ -11766,6 +11879,20 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
+      function startRetryUnsure() {
+        if (state.unsurePool.length === 0) return;
+        const retryQueue = state.unsurePool.slice();
+        state.mode = "retry_unsure";
+        state.queue = retryQueue;
+        state.currentPos = 0;
+        state.showResult = false;
+        retryQueue.forEach((id) => delete state.answers[id]);
+        resetChoiceOrderFor(retryQueue);
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
       function restartCurrentSet() {
         state.currentPos = 0;
         state.showResult = false;
@@ -11782,6 +11909,7 @@
         populateDeptFilter();
         state.answers = {};
         state.wrongPool = [];
+        state.unsurePool = [];
         state.choiceOrders = {};
         state.lastRandomIds = [];
         startRandom10(false);
@@ -11836,6 +11964,14 @@
       el.btnRestartCurrent.addEventListener("click", restartCurrentSet);
       el.btnRetryWrong.addEventListener("click", startRetryWrong);
       el.btnRetryQuick.addEventListener("click", startRetryWrong);
+      el.btnRetryUnsure.addEventListener("click", startRetryUnsure);
+      el.btnRetryUnsureQuick.addEventListener("click", startRetryUnsure);
+      if (el.btnUnsure) {
+        el.btnUnsure.addEventListener("click", () => {
+          const qId = state.queue[state.currentPos];
+          if (qId !== undefined) toggleUnsure(qId);
+        });
+      }
 
       el.tagFilter.addEventListener("change", () => {
         state.tagFilter = el.tagFilter.value;

@@ -1019,6 +1019,54 @@
       background: rgba(251, 191, 36, 0.18);
       color: #fcd34d;
     }
+    .cum-stats {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+    .cum-stats strong { color: var(--text-primary); }
+    .cum-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: var(--surface-alt, rgba(148, 163, 184, 0.12));
+    }
+    .cum-chip.ok { color: var(--correct); background: rgba(16, 185, 129, 0.12); }
+    .cum-chip.unsure { color: var(--warn); background: rgba(217, 119, 6, 0.12); }
+    .cum-chip.ng { color: var(--wrong); background: rgba(239, 68, 68, 0.12); }
+    .q-hist-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      background: var(--surface);
+    }
+    .q-hist-badge.solved {
+      color: #047857;
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.10);
+    }
+    .q-hist-badge.retry {
+      color: #b45309;
+      border-color: rgba(217, 119, 6, 0.35);
+      background: rgba(217, 119, 6, 0.10);
+    }
+    [data-theme="dark"] .q-hist-badge.solved { color: #6ee7b7; }
+    [data-theme="dark"] .q-hist-badge.retry { color: #fcd34d; }
   </style>
 </head>
 <body>
@@ -1052,6 +1100,10 @@
         <label for="deptFilter" class="filter-label">診療科</label>
         <select id="deptFilter" class="dept-select" aria-label="診療科フィルター"></select>
       </div>
+      <div class="filter-group">
+        <label for="historyFilter" class="filter-label">履歴</label>
+        <select id="historyFilter" class="dept-select" aria-label="履歴フィルター"></select>
+      </div>
     </section>
 
     <section class="status-card" aria-label="進捗状況">
@@ -1068,6 +1120,7 @@
         <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
       </div>
       <div class="dot-nav" id="dotNav" aria-label="問題番号ナビゲーション"></div>
+      <div class="cum-stats" id="cumStats" aria-label="通算演習履歴"></div>
     </section>
 
     <main id="quizView" class="quiz-card" aria-live="polite">
@@ -1075,6 +1128,7 @@
         <div class="q-meta-left">
           <span id="deptTag" class="dept-tag">診療科</span>
           <span id="tagPills" class="tag-pills" aria-label="問題タグ"></span>
+          <span id="qHistoryBadge" class="q-hist-badge">初見</span>
         </div>
         <div class="q-meta-right">
           <button type="button" id="btnUnsure" class="unsure-btn" aria-pressed="false" title="自信はないけどこれかなという問題に▲マーク">▲ 自信なし</button>
@@ -1429,7 +1483,7 @@
     "id": 11,
     "dept": "血液内科",
     "title": "重症再生不良性貧血（AA）若年・HLA一致同胞ドナーありの根治療法",
-    "stem": "35歳男性。1か月前からの息切れと皮下出血斑を主訴に来院した。肝脾腫およびリンパ節腫脹を認めない。血液検査：好中球 320/μL、Hb 7.1 g/dL、網赤血球 1.2万/μL、Plt 1.4万/μL。骨髄生検で著明な低形成骨髄（脂肪髄）を認め、異形成・染色体異常・PNHクローンはいずれも陰性であった。HLA検査の結果、HLA一致の同胞ドナーが存在した。\nこの患者に対して最も推奨される根治療法はどれか。",
+    "stem": "35歳男性。1か月前からの息切れと皮下出血斑を主訴に来院した。肝脾腫およびリンパ節腫脹を認めない。血液検査：赤血球 200万/μL、Hb 7.1 g/dL、網赤血球 6‰、白血球 1,600/μL（桿状核好中球 4%、分葉核好中球 16%、リンパ球 76%、単球 4%）、血小板 1.4万/μL。骨髄生検で著明な低形成骨髄（脂肪髄）を認め、異形成・染色体異常・PNHクローンはいずれも陰性であった。HLA検査の結果、HLA一致の同胞ドナーが存在した。\nこの患者に対して最も推奨される根治療法はどれか。",
     "choices": [
       "シクロスポリン単剤療法",
       "蛋白同化ステロイド内服",
@@ -1437,14 +1491,14 @@
       "同種造血幹細胞移植"
     ],
     "answerIndex": 3,
-    "summary": "重症再生不良性貧血（Stage 4：網赤血球<2万/μL、好中球<500/μL、Plt<2万/μLの2項目以上）では、40歳未満かつHLA一致同胞ドナーが存在する場合、同種造血幹細胞移植が第一選択の根治療法となる。40歳以上またはHLA一致同胞ドナー不在例では免疫抑制療法（ATG＋シクロスポリン＋エルトロンボパグ）を選択する。",
+    "summary": "重症再生不良性貧血（Stage 4：網赤血球＜2万/μL、好中球＜500/μL、血小板＜2万/μLの2項目以上）の判定では、まず実数計算を行う。本例は網赤血球＝200万×0.006（6‰）＝1.2万/μL（＜2万）、好中球＝1,600×0.20（4%+16%）＝320/μL（＜500）、血小板 1.4万/μL（＜2万）で3項目すべて満たす。40歳未満かつHLA一致同胞ドナーが存在する場合は同種造血幹細胞移植が第一選択の根治療法であり、40歳以上またはドナー不在例では免疫抑制療法（ATG＋シクロスポリン＋エルトロンボパグ）を選択する。",
     "choiceExplanations": [
       "【誤り】シクロスポリン単剤は中等症（Stage 2）での選択肢であり、重症例の第一選択ではない。",
       "【誤り】蛋白同化ホルモンは中等症や免疫抑制療法無効例などで検討されるが、若年重症例の根治第一選択ではない。",
       "【誤り】ATG＋シクロスポリン（＋エルトロンボパグ）は40歳以上、またはHLA一致同胞ドナーがいない重症例の第一選択である。",
       "【正解】40歳未満かつHLA一致同胞ドナーを有する重症再生不良性貧血（Stage 4）では、同種造血幹細胞移植が第一選択の根治療法である。"
     ],
-    "trap": "年齢（40歳未満 vs 以上）とHLA一致同胞ドナーの有無を確認せずに免疫抑制療法を選んでしまうミスが多い。",
+    "trap": "網赤血球（RBC×‰）と好中球数（WBC×好中球%）を自分で計算して重症度（Stage 4）を判定する点、および年齢（40歳未満 vs 以上）とHLA一致同胞ドナーの有無の確認が重要。",
     "source": "出典：第1章 1-5. 骨髄異形成症候群（MDS）・再生不良性貧血（AA）",
     "tags": [
       "本試周辺"
@@ -3330,7 +3384,7 @@
     "id": 86,
     "dept": "血液内科",
     "title": "発熱性好中球減少症（FN）の最優先初期対応",
-    "stem": "54歳男性。急性骨髄性白血病の寛解導入療法後10日目に腋窩温 38.2℃の発熱を認めた。好中球数 120/μL、血圧 104/64 mmHg、明らかな感染巣は身体診察で特定できない（発熱性好中球減少症：FN）。\n直ちに行うべき対応として最も適切なものはどれか。",
+    "stem": "54歳男性。急性骨髄性白血病の寛解導入療法後10日目に腋窩温 38.2℃の発熱を認めた。血液検査で白血球 600/μL（好中球 20%）、血圧 104/64 mmHg、明らかな感染巣は身体診察で特定できない。\n直ちに行うべき対応として最も適切なものはどれか。",
     "choices": [
       "第一世代セフェム系抗菌薬の経口投与のみで外来経過観察とする",
       "血液培養で起因菌が同定されるまで2〜3日間は解熱薬のみで待機する",
@@ -3338,7 +3392,7 @@
       "抗菌薬は投与せずG-CSF単独投与のみで好中球回復を待つ"
     ],
     "answerIndex": 2,
-    "summary": "発熱性好中球減少症（FN：腋窩温≧37.5℃かつ好中球<500/μL等）は急速に敗血症性ショックへ進展し得るため、血液培養2セット採取後、結果を待たずに直ちに緑膿菌をカバーする広域抗菌薬（セフェピム・TAZ/PIPC・メロペネム等）を静注開始する。",
+    "summary": "好中球数＝600×20%＝120/μL（＜500/μL）かつ発熱（腋窩温37.5℃以上/口腔温38.0℃以上）を呈する発熱性好中球減少症（FN）は、急速に敗血症性ショックへ進展する腫瘍学的緊急症である。まず血液培養2セットを採取した後、培養結果を待たずに直ちに緑膿菌カバーを含む広域抗菌薬（セフェピム、ピペラシリン・タゾバクタム、メロペネム等）の静注を開始する。",
     "choiceExplanations": [
       "【誤り】第一世代セフェムは緑膿菌をカバーできず、FNの初期経験的治療として不適である。",
       "【誤り】培養結果を待って抗菌薬開始を遅らせると急速に致死的敗血症へ移行する。",
@@ -5376,7 +5430,7 @@
     "id": 167,
     "dept": "感染症科",
     "title": "緑膿菌感染症に対して有効な抗菌薬の選択",
-    "stem": "68歳男性。急性骨髄性白血病に対する寛解導入療法後12日目に38.6℃の発熱を認めた。好中球数 120/μL。血液培養からブドウ糖非発酵のグラム陰性桿菌が発育し、緑膿菌（Pseudomonas aeruginosa）と中間報告された（多剤耐性株を示唆する既往・所見なし）。\n一般に緑膿菌に対して抗菌活性を有し、治療薬の選択肢となり得る薬剤はどれか。",
+    "stem": "68歳男性。急性骨髄性白血病に対する寛解導入療法後12日目に38.6℃の発熱を認めた。血液検査で白血球 600/μL（好中球 20%）。血液培養からブドウ糖非発酵のグラム陰性桿菌が発育し、緑膿菌（Pseudomonas aeruginosa）と中間報告された（多剤耐性株を示唆する既往・所見なし）。\n一般に緑膿菌に対して抗菌活性を有し、治療薬の選択肢となり得る薬剤はどれか。",
     "choices": [
       "セファゾリン（第1世代セフェム）",
       "セフトリアキソン（第3世代セフェム）",
@@ -6824,14 +6878,14 @@
       "止血期 — 乾燥ガーゼで創面を密着させ痂皮形成を促す"
     ],
     "answerIndex": 2,
-    "summary": "創傷治癒は炎症期→増殖期（血管新生・線維芽細胞による肉芽形成・上皮化）→成熟期と進行する。NPUAPステージⅢ（皮下脂肪露出）の良性肉芽形成期（増殖期）では、湿潤環境保持・体圧分散・栄養管理が基本となる。",
+    "summary": "【1. 創傷治癒の4段階】①止血期（血小板凝集・フィブリン網形成）→②炎症期（好中球・マクロファージによる細菌・壊死組織の貪食除去、サイトカイン分泌）→③増殖期（線維芽細胞によるⅢ型コラーゲン産生・血管新生・鮮紅色肉芽形成・創収縮・上皮化）→④成熟期（Ⅰ型コラーゲンへの置換・瘢痕の成熟と強度回復）。\n【2. 褥瘡NPUAP（NPIAP）分類】Ⅰ度：消退しない発赤（表皮無傷）／Ⅱ度：真皮までの部分欠損・水疱・浅い潰瘍／Ⅲ度：皮下脂肪組織までの全層欠損（骨・腱・筋は見えない）／Ⅳ度：骨・腱・筋・関節包が露出（ほかにDTI：深部損傷褥瘡、U：判定不能）。\n【3. TIME原則と色調別管理】黒色期・黄色期（壊死組織・感染あり）は外科的/化学的デブリドマンと感染制御が最優先。赤色期（本例の増殖期・良性肉芽）は生理食塩液洗浄＋湿潤環境保持（ハイドロコロイド・フォーム材等）＋体圧分散（2時間毎体位変換・体圧分散寝具）＋栄養管理（高蛋白・亜鉛・ビタミンC等）が基本であり、消毒薬や乾燥ガーゼは新生細胞を障害するため禁忌。",
     "choiceExplanations": [
-      "【誤り】炎症期は好中球・マクロファージによる異物や壊死組織の貪食が中心の時期である。また消毒薬の連日使用や創面乾燥は新生組織を障害し治癒を遅延させる。",
-      "【誤り】成熟期（再構築期）は上皮化完了後にコラーゲンが再配列し瘢痕強度が増す時期であり、デブリドマンを行う段階ではない。",
-      "【正解】鮮紅色肉芽の増生・血管新生・線維芽細胞増殖は「増殖期」であり、生理食塩液洗浄と適切な湿潤環境保持（ドレッシング材・軟膏）に加え、除圧（体圧分散）と栄養管理が最も重要である。",
-      "【誤り】乾燥ガーゼで創面を乾燥させると肉芽や新生上皮を剥離・障害して治癒を妨げる。"
+      "【誤り】炎症期は好中球（早期）→マクロファージ（後期）が壊死組織や細菌を貪食・除去する時期である。またポビドンヨード等の消毒薬の連日使用や創面乾燥は、線維芽細胞や血管内皮など新生組織を直接障害して治癒を著しく遅延させる。",
+      "【誤り】成熟期（再構築期）は上皮化完了後数か月〜1年以上かけてⅢ型コラーゲンがⅠ型へ置換され瘢痕が軟化・安定化する時期である。外科的デブリドマンを行うのは壊死組織が存在する黒色期・黄色期（炎症期）である。",
+      "【正解】壊死除去後の鮮紅色肉芽・血管新生・線維芽細胞増殖は「増殖期（赤色期）」の典型像である。生理食塩液による愛護的洗浄とドレッシング材等による湿潤環境保持に加え、外力除去（体圧分散・ずれ対策）と十分な蛋白質・微量元素補給が治癒の根幹となる。",
+      "【誤り】止血期は受傷直後〜数時間以内の血小板血栓・フィブリン凝固の段階である。また乾燥ガーゼで創面を乾かして痂皮を作ると、滲出液中の成長因子の働きが阻害され、ガーゼ交換時に新生肉芽・表皮を剥離してしまう。"
     ],
-    "trap": "「傷は消毒して乾かす」という旧来の誤った管理や、NPUAPステージⅢ（皮下組織まで）とステージⅣ（骨・腱・筋露出）および創傷治癒3期の特徴の混同。",
+    "trap": "①「傷は消毒して乾かす（×）」→現在は「生食洗浄＋湿潤療法（○）」。②NPUAP分類：Ⅱ度（真皮・水疱）、Ⅲ度（皮下脂肪露出）、Ⅳ度（骨・腱・筋露出）。③色調別：黒/黄＝デブリドマン、赤＝湿潤保持、白＝上皮化保護。",
     "source": "出典：第10〜11章 形成外科関連（総括・卒業試験対策）",
     "tags": [
       "本試周辺"
@@ -11098,12 +11152,14 @@
         mode: "random10", // "random10" | "all" | "retry"
         deptFilter: "ALL",
         tagFilter: "ALL",
+        historyFilter: "ALL",
         queue: [],
         lastRandomIds: [],
         currentPos: 0,
         answers: {}, // { [questionId]: { selectedOriginalIdx, isCorrect } }
         wrongPool: [], // array of questionIds currently missed
         unsurePool: [], // array of ▲ (low-confidence) questionIds
+        history: {}, // { [questionId]: { attempts, correctCount, lastResult, everCorrect, lastAt } }
         shuffleChoices: false,
         choiceOrders: {}, // { [questionId]: [0,1,2,3] }
         theme: "light",
@@ -11153,6 +11209,9 @@
         btnDrawNew10: document.getElementById("btnDrawNew10"),
         tagFilter: document.getElementById("tagFilter"),
         deptFilter: document.getElementById("deptFilter"),
+        historyFilter: document.getElementById("historyFilter"),
+        cumStats: document.getElementById("cumStats"),
+        qHistoryBadge: document.getElementById("qHistoryBadge"),
         scoreRing: document.getElementById("scoreRing"),
         resultScoreBig: document.getElementById("resultScoreBig"),
         resultPct: document.getElementById("resultPct"),
@@ -11204,9 +11263,59 @@
         return tags.includes(tag);
       }
 
-      function getFilteredQuestions(dept, tag) {
+      const HISTORY_FILTER_DEFS = [
+        { value: "ALL", label: "すべて" },
+        { value: "UNSEEN", label: "未演習のみ" },
+        { value: "UNMASTERED", label: "未習得（未演習・×・▲）" },
+        { value: "SOLVED", label: "習得済み（○）" }
+      ];
+
+      function getQuestionMasteryStatus(qId) {
+        if (state.wrongPool.includes(qId)) return "wrong";
+        if (state.unsurePool.includes(qId)) return "unsure";
+        const h = state.history && state.history[qId];
+        if (h && (h.everCorrect || h.lastResult === "ok")) return "solved";
+        if (h && h.attempts > 0) return "wrong";
+        return "unseen";
+      }
+
+      function questionMatchesHistory(q, histFilter) {
+        if (!histFilter || histFilter === "ALL") return true;
+        const st = getQuestionMasteryStatus(q.id);
+        if (histFilter === "UNSEEN") return st === "unseen";
+        if (histFilter === "UNMASTERED") return st !== "solved";
+        if (histFilter === "SOLVED") return st === "solved";
+        return true;
+      }
+
+      function getFilteredQuestions(dept, tag, histFilter) {
         const activeTag = tag !== undefined ? tag : state.tagFilter;
-        return QUESTIONS.filter((q) => questionMatchesDept(q, dept) && questionMatchesTag(q, activeTag));
+        const activeHist = histFilter !== undefined ? histFilter : state.historyFilter;
+        return QUESTIONS.filter((q) =>
+          questionMatchesDept(q, dept) &&
+          questionMatchesTag(q, activeTag) &&
+          questionMatchesHistory(q, activeHist)
+        );
+      }
+
+      function populateHistoryFilter() {
+        if (!el.historyFilter) return;
+        const basePool = QUESTIONS.filter((q) =>
+          questionMatchesDept(q, state.deptFilter) &&
+          questionMatchesTag(q, state.tagFilter)
+        );
+        el.historyFilter.innerHTML = "";
+        HISTORY_FILTER_DEFS.forEach((def) => {
+          const count = basePool.filter((q) => questionMatchesHistory(q, def.value)).length;
+          const opt = document.createElement("option");
+          opt.value = def.value;
+          opt.textContent = `${def.label}（${count}問）`;
+          el.historyFilter.appendChild(opt);
+        });
+        if (!HISTORY_FILTER_DEFS.some((d) => d.value === state.historyFilter)) {
+          state.historyFilter = "ALL";
+        }
+        el.historyFilter.value = state.historyFilter;
       }
 
       function populateTagFilter() {
@@ -11228,7 +11337,7 @@
           }
         });
 
-        const totalInTag = getFilteredQuestions("ALL", state.tagFilter).length;
+        const totalInTag = getFilteredQuestions("ALL", state.tagFilter, "ALL").length;
         el.deptFilter.innerHTML = "";
         const allOpt = document.createElement("option");
         allOpt.value = "ALL";
@@ -11236,7 +11345,7 @@
         el.deptFilter.appendChild(allOpt);
 
         deptSet.forEach((dept) => {
-          const count = getFilteredQuestions(dept, state.tagFilter).length;
+          const count = getFilteredQuestions(dept, state.tagFilter, "ALL").length;
           if (count === 0) return;
           const opt = document.createElement("option");
           opt.value = dept;
@@ -11259,16 +11368,23 @@
         return a;
       }
 
-      function pickRandomIds(dept, avoidIds, tag) {
-        const pool = getFilteredQuestions(dept, tag).map((q) => q.id);
+      function pickRandomIds(dept, avoidIds, tag, histFilter) {
+        const pool = getFilteredQuestions(dept, tag, histFilter).map((q) => q.id);
         const count = Math.min(RANDOM_PICK_COUNT, pool.length);
         if (pool.length <= count) {
           return shuffleArray(pool);
         }
         const avoidSet = new Set(avoidIds || []);
-        const fresh = shuffleArray(pool.filter((id) => !avoidSet.has(id)));
+        const notAvoid = pool.filter((id) => !avoidSet.has(id));
+        const unseen = shuffleArray(notAvoid.filter((id) => getQuestionMasteryStatus(id) === "unseen"));
+        const review = shuffleArray(notAvoid.filter((id) => {
+          const st = getQuestionMasteryStatus(id);
+          return st === "wrong" || st === "unsure";
+        }));
+        const solved = shuffleArray(notAvoid.filter((id) => getQuestionMasteryStatus(id) === "solved"))
+          .sort((a, b) => ((state.history[a] && state.history[a].lastAt) || 0) - ((state.history[b] && state.history[b].lastAt) || 0));
         const fallback = shuffleArray(pool.filter((id) => avoidSet.has(id)));
-        return fresh.concat(fallback).slice(0, count);
+        return unseen.concat(review, solved, fallback).slice(0, count);
       }
 
       function isValidChoiceOrder(arr) {
@@ -11295,12 +11411,14 @@
           mode: state.mode,
           deptFilter: state.deptFilter,
           tagFilter: state.tagFilter,
+          historyFilter: state.historyFilter,
           queue: state.queue,
           lastRandomIds: state.lastRandomIds,
           currentPos: state.currentPos,
           answers: state.answers,
           wrongPool: state.wrongPool,
           unsurePool: state.unsurePool,
+          history: state.history,
           shuffleChoices: state.shuffleChoices,
           choiceOrders: state.choiceOrders,
           theme: state.theme,
@@ -11381,6 +11499,24 @@
                 populateDeptFilter();
                 const validDeptOptions = Array.from(el.deptFilter.options).map((o) => o.value);
                 const restoredDept = validDeptOptions.includes(parsed.deptFilter) ? parsed.deptFilter : "ALL";
+                const validHistOptions = HISTORY_FILTER_DEFS.map((d) => d.value);
+                const restoredHist = validHistOptions.includes(parsed.historyFilter) ? parsed.historyFilter : "ALL";
+                const validHistory = {};
+                if (parsed.history && typeof parsed.history === "object") {
+                  Object.keys(parsed.history).forEach((k) => {
+                    const numId = Number(k);
+                    const rec = parsed.history[k];
+                    if (questionMap.has(numId) && rec && typeof rec === "object") {
+                      validHistory[numId] = {
+                        attempts: Math.max(0, Number(rec.attempts) || 0),
+                        correctCount: Math.max(0, Number(rec.correctCount) || 0),
+                        lastResult: rec.lastResult === "ok" ? "ok" : "ng",
+                        everCorrect: Boolean(rec.everCorrect),
+                        lastAt: Number(rec.lastAt) || 0
+                      };
+                    }
+                  });
+                }
                 const rawPos = Number(parsed.currentPos);
                 const restoredPos = Number.isInteger(rawPos) && rawPos >= 0 && rawPos < validQueue.length ? rawPos : 0;
 
@@ -11388,6 +11524,7 @@
                   mode: restoredMode,
                   deptFilter: restoredDept,
                   tagFilter: restoredTag,
+                  historyFilter: restoredHist,
                   queue: validQueue,
                   lastRandomIds: Array.isArray(parsed.lastRandomIds)
                     ? parsed.lastRandomIds.map(Number).filter((id) => questionMap.has(id))
@@ -11400,6 +11537,7 @@
                   unsurePool: Array.isArray(parsed.unsurePool)
                     ? parsed.unsurePool.map(Number).filter((id) => questionMap.has(id))
                     : [],
+                  history: validHistory,
                   shuffleChoices: Boolean(parsed.shuffleChoices),
                   choiceOrders: validChoiceOrders,
                   theme: parsed.theme === "dark" ? "dark" : "light",
@@ -11419,13 +11557,16 @@
         state.mode = "random10";
         state.tagFilter = "ALL";
         state.deptFilter = "ALL";
+        state.historyFilter = "ALL";
         populateDeptFilter();
+        populateHistoryFilter();
         state.queue = pickRandomIds("ALL", [], "ALL");
         state.lastRandomIds = state.queue.slice();
         state.currentPos = 0;
         state.answers = {};
         state.wrongPool = [];
         state.unsurePool = [];
+        state.history = {};
         state.choiceOrders = {};
         state.showResult = false;
         resetChoiceOrderFor(state.queue);
@@ -11457,6 +11598,9 @@
         }
         if (el.deptFilter.value !== state.deptFilter) {
           el.deptFilter.value = state.deptFilter;
+        }
+        if (el.historyFilter && el.historyFilter.value !== state.historyFilter) {
+          el.historyFilter.value = state.historyFilter;
         }
       }
 
@@ -11503,10 +11647,18 @@
         return state.tagFilter;
       }
 
+      function historyLabel() {
+        if (state.historyFilter === "UNSEEN") return "未演習";
+        if (state.historyFilter === "UNMASTERED") return "未習得";
+        if (state.historyFilter === "SOLVED") return "習得済";
+        return "";
+      }
+
       function deptLabel() {
         const d = state.deptFilter === "ALL" ? "全診療科" : state.deptFilter;
         const t = tagLabel();
-        return t ? `${t}・${d}` : d;
+        const h = historyLabel();
+        return [t, d, h].filter(Boolean).join("・");
       }
 
       function renderStatus() {
@@ -11584,6 +11736,25 @@
         if (activeDotEl && state.queue.length > 20) {
           activeDotEl.scrollIntoView({ block: "nearest", inline: "nearest" });
         }
+
+        if (el.cumStats) {
+          const scopePool = getFilteredQuestions(state.deptFilter, state.tagFilter, "ALL");
+          let cSolved = 0, cUnsure = 0, cWrong = 0, cUnseen = 0;
+          scopePool.forEach((q) => {
+            const st = getQuestionMasteryStatus(q.id);
+            if (st === "solved") cSolved++;
+            else if (st === "unsure") cUnsure++;
+            else if (st === "wrong") cWrong++;
+            else cUnseen++;
+          });
+          const cDone = scopePool.length - cUnseen;
+          el.cumStats.innerHTML =
+            `<span>通算 <strong>${cDone}/${scopePool.length}問</strong>演習済</span>` +
+            `<span class="cum-chip ok">○習得 ${cSolved}</span>` +
+            `<span class="cum-chip unsure">▲ ${cUnsure}</span>` +
+            `<span class="cum-chip ng">× ${cWrong}</span>` +
+            `<span class="cum-chip">未演習 ${cUnseen}</span>`;
+        }
       }
 
       function renderQuestion() {
@@ -11602,6 +11773,18 @@
           el.tagPills.appendChild(sp);
         });
         el.qNumber.textContent = `第${state.currentPos + 1}問 / 全${state.queue.length}問`;
+        if (el.qHistoryBadge) {
+          const h = state.history && state.history[q.id];
+          const st = getQuestionMasteryStatus(q.id);
+          if (!h || h.attempts === 0) {
+            el.qHistoryBadge.textContent = "初見";
+            el.qHistoryBadge.className = "q-hist-badge";
+          } else {
+            const prevMark = h.lastResult === "ok" ? "○" : "×";
+            el.qHistoryBadge.textContent = `履歴 ${h.correctCount}/${h.attempts}正解（前回${prevMark}）`;
+            el.qHistoryBadge.className = "q-hist-badge " + (st === "solved" ? "solved" : "retry");
+          }
+        }
         if (el.btnUnsure) {
           const u = isUnsure(q.id);
           el.btnUnsure.classList.toggle("active", u);
@@ -11828,7 +12011,16 @@
         const q = getQuestionById(qId);
         const isCorrect = selectedOriginalIdx === q.answerIndex;
         state.answers[qId] = { selectedOriginalIdx, isCorrect };
+        const prevH = state.history[qId] || { attempts: 0, correctCount: 0, lastResult: "ng", everCorrect: false, lastAt: 0 };
+        state.history[qId] = {
+          attempts: prevH.attempts + 1,
+          correctCount: prevH.correctCount + (isCorrect ? 1 : 0),
+          lastResult: isCorrect ? "ok" : "ng",
+          everCorrect: prevH.everCorrect || isCorrect,
+          lastAt: Date.now()
+        };
         updateWrongPool(qId, isCorrect);
+        populateHistoryFilter();
         saveState();
         render();
         setTimeout(() => {
@@ -11838,7 +12030,19 @@
         }, 60);
       }
 
+      function ensureNonEmptyFilterPool() {
+        if (getFilteredQuestions(state.deptFilter, state.tagFilter, state.historyFilter).length === 0) {
+          state.historyFilter = "ALL";
+        }
+        if (getFilteredQuestions(state.deptFilter, state.tagFilter, state.historyFilter).length === 0) {
+          state.deptFilter = "ALL";
+        }
+        populateDeptFilter();
+        populateHistoryFilter();
+      }
+
       function startRandom10(avoidPrevious) {
+        ensureNonEmptyFilterPool();
         const nextIds = pickRandomIds(state.deptFilter, avoidPrevious ? state.lastRandomIds : []);
         state.mode = "random10";
         state.queue = nextIds;
@@ -11853,6 +12057,7 @@
       }
 
       function startAllMode() {
+        ensureNonEmptyFilterPool();
         const allIds = getFilteredQuestions(state.deptFilter).map((q) => q.id);
         state.mode = "all";
         state.queue = allIds;
@@ -11906,10 +12111,13 @@
       function fullReset() {
         state.tagFilter = "ALL";
         state.deptFilter = "ALL";
-        populateDeptFilter();
+        state.historyFilter = "ALL";
         state.answers = {};
         state.wrongPool = [];
         state.unsurePool = [];
+        state.history = {};
+        populateDeptFilter();
+        populateHistoryFilter();
         state.choiceOrders = {};
         state.lastRandomIds = [];
         startRandom10(false);
@@ -11976,6 +12184,7 @@
       el.tagFilter.addEventListener("change", () => {
         state.tagFilter = el.tagFilter.value;
         populateDeptFilter();
+        populateHistoryFilter();
         if (state.mode === "all") {
           startAllMode();
         } else {
@@ -11985,12 +12194,24 @@
 
       el.deptFilter.addEventListener("change", () => {
         state.deptFilter = el.deptFilter.value;
+        populateHistoryFilter();
         if (state.mode === "all") {
           startAllMode();
         } else {
           startRandom10(false);
         }
       });
+
+      if (el.historyFilter) {
+        el.historyFilter.addEventListener("change", () => {
+          state.historyFilter = el.historyFilter.value;
+          if (state.mode === "all") {
+            startAllMode();
+          } else {
+            startRandom10(false);
+          }
+        });
+      }
 
       // Safe 2-tap reset (works reliably inside iPad Safari & GAS iframes where window.confirm can be blocked)
       el.btnReset.addEventListener("click", () => {
@@ -12149,7 +12370,9 @@
       // Initialize
       populateTagFilter();
       populateDeptFilter();
+      populateHistoryFilter();
       loadState();
+      populateHistoryFilter();
       state.queue.forEach((id) => ensureChoiceOrder(id));
       saveState();
       render();
